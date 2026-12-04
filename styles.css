@@ -84,7 +84,7 @@
 .page-projets .content-card:hover:after{opacity:1}
 .page-contact .page-content{position:relative;isolation:isolate;overflow:hidden}
 .contact-orbs{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
-.contact-orbs span{position:absolute;left:calc((var(--i)*17 + 5)*1%);top:calc((var(--i)*29 + 4)*1%);width:calc(10px + (var(--i)%4)*8px);height:calc(10px + (var(--i)%4)*8px);border:1px solid #B08D5760;border-radius:50%;box-shadow:0 0 20px #B08D5725;animation:orbFloat calc(7s + (var(--i)%5)*1s) ease-in-out infinite alternate;animation-delay:calc(var(--i)*-.4s)}
+.contact-orbs span{position:absolute;border:1px solid #B08D5760;border-radius:50%;box-shadow:0 0 20px #B08D5725;animation:orbFloat 8s ease-in-out infinite alternate}
 .page-contact .content-card{border-top:2px solid var(--copper)}
 .page-contact .content-card a{color:var(--sage);text-decoration:underline;text-decoration-color:#52796F55;text-underline-offset:4px}
 .page-parcours .content-card{border-bottom:2px solid #52796F55}
@@ -103,3 +103,6 @@
 @keyframes softTextIn{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:translateX(0)}}
 @media(max-width:850px){.ambient-bubbles{inset:0 -5%}.portrait{animation-duration:7s}.intro-spiral{width:78vw}.page-hero:after{width:240px;height:240px;right:-130px;top:-150px}.page-projets .content-card{transform:none!important}.contact-orbs span{opacity:.4}}
 @media(prefers-reduced-motion:reduce){.intro,.intro:after,.intro-spiral,.intro-glow,.intro-kicker,.intro-initials,.intro-name,.intro-sub,.intro-status,.portrait,.portrait-frame,.page-hero .wrap>*,.ambient-bubbles span,.contact-orbs span,.page-competences .content-card:before,.page-formation .content-card:before{animation:none!important}.js-reveal,.reveal{opacity:1!important;transform:none!important;transition:none!important}.content-card,.portrait-frame,.portrait img,.tag,.button{transition:none!important}.page-projets .content-card{transform:none!important}}
+
+.page-profil .page-content{position:relative}.page-profil .page-content:before{content:'';position:absolute;left:4px;top:10px;bottom:40px;width:2px;background:linear-gradient(180deg,transparent,var(--copper),var(--sage),transparent);box-shadow:0 0 12px #B08D5766;transform-origin:top;animation:timelineDraw 1.8s ease-out both}@keyframes timelineDraw{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@media(prefers-reduced-motion:reduce){.page-profil .page-content:before{animation:none}}
