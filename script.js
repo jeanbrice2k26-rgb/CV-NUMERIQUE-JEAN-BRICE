@@ -22,7 +22,7 @@
     else{
       const field=intro.querySelector('.particles');
       if(field){for(let i=0;i<64;i++){const p=document.createElement('span');p.style.setProperty('--px',(2+(i*43)%96)+'%');p.style.setProperty('--py',(5+(i*29)%88)+'%');p.style.setProperty('--ps',(2+(i%4)*1.2)+'px');p.style.setProperty('--pd',(3.5+(i%8)*.8)+'s');p.style.setProperty('--pdelay',(-i*.31)+'s');p.style.setProperty('--px-drift',(((i%7)-3)*13)+'px');field.appendChild(p)}}
-      setCaption(0);captionTimer=window.setInterval(()=>{if(!finished)setCaption(Math.min(14999,performance.now()-introStart))},150);
+      setCaption(0);captionTimer=window.setInterval(()=>{if(!finished){const elapsed=narration&&!narration.paused?narration.currentTime*1000:performance.now()-introStart;setCaption(Math.min(14999,elapsed))}},100);
       const introStart=performance.now();
       skip?.addEventListener('click',closeIntro);
       soundButton?.addEventListener('click',async()=>{
@@ -30,6 +30,7 @@
         if(!narration||!music){soundButton.textContent='Audio indisponible';return}
         try{
           music.volume=.16;narration.volume=1;
+          narration.currentTime=0;music.currentTime=0;
           await Promise.all([narration.play(),music.play()]);
           soundButton.textContent='Désactiver le son';soundButton.setAttribute('aria-pressed','true');
         }catch(e){soundButton.textContent='Audio indisponible';soundButton.setAttribute('aria-pressed','false')}
