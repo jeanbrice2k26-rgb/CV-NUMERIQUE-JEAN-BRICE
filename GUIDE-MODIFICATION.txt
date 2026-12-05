@@ -2,7 +2,10 @@ GUIDE DE MODIFICATION — CV ÉMERAUDE IMPÉRIAL
 
 Pages : index.html, profil.html, formation.html, competences.html, projets.html, parcours.html et contact.html.
 Styles partagés : styles.css. Animations et menu mobile : script.js.
-Photo d'accueil : assets/photo-jean-brice.webp. CV : cv-jean-brice.pdf.
+Photo d'accueil : assets/photo-jean-brice.jpeg. CV : cv-jean-brice.pdf.
+Introduction cinématique : 14,5 secondes maximum, intégrée dans index.html, styles.css et script.js.
+Pistes audio attendues (non fournies dans le pack) : assets/intro-voice-fr.mp3 et assets/intro-music.mp3.
+La narration doit être une véritable piste vocale française générée et autorisée ; aucune synthèse vocale de navigateur n'est utilisée en remplacement.
 Période de stage : du 24 mai au 25 juin 2027.
 
 L'introduction cinématique ne se rejoue qu'une fois par session. Le bouton « Passer l'introduction » permet de l'ignorer. Le réglage système « réduire les animations » désactive l'introduction.
