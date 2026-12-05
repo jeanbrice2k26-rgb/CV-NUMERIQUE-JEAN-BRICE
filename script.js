@@ -33,7 +33,7 @@
           narration.currentTime=0;music.currentTime=0;
           await Promise.all([narration.play(),music.play()]);
           soundButton.textContent='Désactiver le son';soundButton.setAttribute('aria-pressed','true');
-        }catch(e){soundButton.textContent='Audio indisponible';soundButton.setAttribute('aria-pressed','false')}
+        }catch(e){stopAudio();soundButton.textContent='Voix IA à ajouter';soundButton.setAttribute('aria-pressed','false')}
       });
       [narration,music].forEach(a=>a?.addEventListener('error',()=>{if(soundButton)soundButton.textContent='Voix IA à ajouter'}));
       introTimer=window.setTimeout(closeIntro,15000);
