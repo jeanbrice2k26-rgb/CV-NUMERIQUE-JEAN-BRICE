@@ -2,28 +2,43 @@
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const intro=document.getElementById('intro');
   const skip=document.getElementById('skipIntro');
-  function closeIntro(){if(intro){intro.classList.add('done');intro.setAttribute('aria-hidden','true')}}
+  const soundButton=document.getElementById('introSound');
+  const narration=document.getElementById('introNarration');
+  const music=document.getElementById('introMusic');
+  const caption=document.getElementById('introCaption');
+  let introTimer=null,captionTimer=null,finished=false;
+  const captions=[
+    [0,3000,'Bienvenue dans mon univers numérique.'],
+    [3000,7000,'Découvrez mon parcours, mes compétences et ma passion pour les nouvelles technologies.'],
+    [7000,10000,'Je suis étudiant en BTS SIO, option SISR.'],
+    [10000,15000,'Bienvenue dans mon CV numérique.']
+  ];
+  function stopAudio(){[narration,music].forEach(a=>{if(a){a.pause();try{a.currentTime=0}catch(e){}}});if(soundButton){soundButton.textContent='Activer le son';soundButton.setAttribute('aria-pressed','false')}}
+  function closeIntro(){if(finished)return;finished=true;clearTimeout(introTimer);clearInterval(captionTimer);stopAudio();if(intro){intro.classList.add('done');intro.setAttribute('aria-hidden','true')}sessionStorage.setItem('emeraldIntroSeen','1')}
+  function setCaption(ms){if(!caption)return;const item=captions.find(x=>ms>=x[0]&&ms<x[1]);caption.textContent=item?item[2]:''}
   if(intro){
-    if(reduced) closeIntro();
-    else {
-      const progress=document.createElement('div');progress.className='intro-progress';progress.setAttribute('aria-hidden','true');intro.appendChild(progress);
-      const particleField=intro.querySelector('.particles');
-      if(particleField){
-        for(let i=0;i<58;i++){
-          const p=document.createElement('span');
-          p.style.setProperty('--px',(2+(i*43)%96)+'%');
-          p.style.setProperty('--py',(5+(i*29)%88)+'%');
-          p.style.setProperty('--ps',(2+(i%4)*1.3)+'px');
-          p.style.setProperty('--pd',(3.5+(i%8)*.8)+'s');
-          p.style.setProperty('--pdelay',(-i*.31)+'s');
-          p.style.setProperty('--px-drift',(((i%7)-3)*13)+'px');
-          particleField.appendChild(p);
-        }
-      }
+    const alreadySeen=sessionStorage.getItem('emeraldIntroSeen')==='1';
+    if(reduced||alreadySeen)closeIntro();
+    else{
+      const field=intro.querySelector('.particles');
+      if(field){for(let i=0;i<64;i++){const p=document.createElement('span');p.style.setProperty('--px',(2+(i*43)%96)+'%');p.style.setProperty('--py',(5+(i*29)%88)+'%');p.style.setProperty('--ps',(2+(i%4)*1.2)+'px');p.style.setProperty('--pd',(3.5+(i%8)*.8)+'s');p.style.setProperty('--pdelay',(-i*.31)+'s');p.style.setProperty('--px-drift',(((i%7)-3)*13)+'px');field.appendChild(p)}}
+      setCaption(0);captionTimer=window.setInterval(()=>{if(!finished)setCaption(Math.min(14999,performance.now()-introStart))},150);
+      const introStart=performance.now();
       skip?.addEventListener('click',closeIntro);
-      window.setTimeout(closeIntro,10000);
+      soundButton?.addEventListener('click',async()=>{
+        if(finished)return;
+        if(!narration||!music){soundButton.textContent='Audio indisponible';return}
+        try{
+          await Promise.all([narration.play(),music.play()]);
+          music.volume=.16;narration.volume=1;
+          soundButton.textContent='Désactiver le son';soundButton.setAttribute('aria-pressed','true');
+        }catch(e){soundButton.textContent='Audio indisponible';soundButton.setAttribute('aria-pressed','false')}
+      });
+      [narration,music].forEach(a=>a?.addEventListener('error',()=>{if(soundButton)soundButton.textContent='Voix IA à ajouter'}));
+      introTimer=window.setTimeout(closeIntro,15000);
     }
   }
+  document.querySelectorAll('[data-replay-intro]').forEach(btn=>btn.addEventListener('click',()=>{sessionStorage.removeItem('emeraldIntroSeen');location.href='index.html?replayIntro=1'}));
   const toggle=document.querySelector('.menu-toggle');
   const nav=document.querySelector('.nav');
   toggle?.addEventListener('click',()=>{
