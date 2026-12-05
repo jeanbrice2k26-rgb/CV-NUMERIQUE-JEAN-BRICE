@@ -12,6 +12,7 @@
   const introKey='emeraldImperialIntroSeen';
   let introTimers=[];
   let introActive=false;
+  let introStartedAt=0;
   const captions=[
     [0,'Bienvenue dans mon univers numérique.'],
     [3000,'Découvrez mon parcours, mes compétences et ma passion pour les nouvelles technologies.'],
@@ -19,9 +20,10 @@
     [10000,'Bienvenue dans mon CV numérique.']
   ];
   function clearIntroTimers(){introTimers.forEach(id=>window.clearTimeout(id));introTimers=[]}
-  function stopIntroAudio(){
-    [voice,music].forEach(audio=>{if(audio){audio.pause();try{audio.currentTime=0}catch(e){}}});
-    if(toggleSound){toggleSound.setAttribute('aria-pressed','false');toggleSound.textContent='Couper le son'}
+  function stopIntroAudio(reset=true){
+    [voice,music].forEach(audio=>{if(audio){audio.pause();if(reset){try{audio.currentTime=0}catch(e){}}}});
+    if(toggleSound){toggleSound.setAttribute('aria-pressed','false');toggleSound.textContent='Son coupé'}
+    if(enableSound)enableSound.textContent='Activer le son';
   }
   function finishIntro(){
     if(!intro)return;
@@ -34,7 +36,7 @@
     if(!intro)return;
     if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){finishIntro();return}
     if(!force){try{if(sessionStorage.getItem(introKey)==='1')return}catch(e){}}
-    clearIntroTimers();stopIntroAudio();intro.hidden=false;intro.classList.remove('done');intro.classList.add('is-playing');
+    clearIntroTimers();stopIntroAudio();introStartedAt=Date.now();intro.hidden=false;intro.classList.remove('done');intro.classList.add('is-playing');
     intro.setAttribute('aria-hidden','false');introActive=true;
     if(caption)caption.textContent=captions[0][1];
     const field=intro.querySelector('.particles');
@@ -53,7 +55,8 @@
   async function enableIntroAudio(){
     if(!voice||!music)return;
     try{
-      voice.volume=1;music.volume=.18;voice.currentTime=0;music.currentTime=0;
+      const elapsed=Math.min(14.4,Math.max(0,(Date.now()-introStartedAt)/1000));
+      voice.volume=1;music.volume=.18;voice.currentTime=elapsed;music.currentTime=0;
       await music.play();
       await voice.play();
       if(audioStatus)audioStatus.textContent='Narration et musique activées.';
@@ -69,7 +72,7 @@
   enableSound?.addEventListener('click',enableIntroAudio);
   toggleSound?.addEventListener('click',()=>{
     const playing=toggleSound.getAttribute('aria-pressed')==='true';
-    if(playing){stopIntroAudio();if(audioStatus)audioStatus.textContent='Son désactivé.'}
+    if(playing){stopIntroAudio(false);if(audioStatus)audioStatus.textContent='Son désactivé.'}
     else enableIntroAudio();
   });
   replay?.addEventListener('click',()=>startIntro(true));
