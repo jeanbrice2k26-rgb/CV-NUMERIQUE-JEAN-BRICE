@@ -1,0 +1,8 @@
+GUIDE DE MODIFICATION — CV ÉMERAUDE IMPÉRIAL
+
+Pages : index.html, profil.html, formation.html, competences.html, projets.html, parcours.html et contact.html.
+Styles partagés : styles.css. Animations et menu mobile : script.js.
+Photo d'accueil : assets/photo-jean-brice.webp. CV : cv-jean-brice.pdf.
+Période de stage : du 24 mai au 25 juin 2027.
+
+L'introduction cinématique ne se rejoue qu'une fois par session. Le bouton « Passer l'introduction » permet de l'ignorer. Le réglage système « réduire les animations » désactive l'introduction.
