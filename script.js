@@ -2,27 +2,80 @@
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const intro=document.getElementById('intro');
   const skip=document.getElementById('skipIntro');
-  function closeIntro(){if(intro){intro.classList.add('done');intro.setAttribute('aria-hidden','true')}}
-  if(intro){
-    if(reduced) closeIntro();
-    else {
-      const progress=document.createElement('div');progress.className='intro-progress';progress.setAttribute('aria-hidden','true');intro.appendChild(progress);
-      const particleField=intro.querySelector('.particles');
-      if(particleField){
-        for(let i=0;i<58;i++){
-          const p=document.createElement('span');
-          p.style.setProperty('--px',(2+(i*43)%96)+'%');
-          p.style.setProperty('--py',(5+(i*29)%88)+'%');
-          p.style.setProperty('--ps',(2+(i%4)*1.3)+'px');
-          p.style.setProperty('--pd',(3.5+(i%8)*.8)+'s');
-          p.style.setProperty('--pdelay',(-i*.31)+'s');
-          p.style.setProperty('--px-drift',(((i%7)-3)*13)+'px');
-          particleField.appendChild(p);
-        }
+  const replay=document.getElementById('replayIntro');
+  const voice=document.getElementById('introVoice');
+  const music=document.getElementById('introMusic');
+  const enableSound=document.getElementById('enableIntroSound');
+  const toggleSound=document.getElementById('toggleIntroSound');
+  const audioStatus=document.getElementById('introAudioStatus');
+  const caption=document.getElementById('introCaption');
+  const introKey='emeraldImperialIntroSeen';
+  let introTimers=[];
+  let introActive=false;
+  const captions=[
+    [0,'Bienvenue dans mon univers numérique.'],
+    [3000,'Découvrez mon parcours, mes compétences et ma passion pour les nouvelles technologies.'],
+    [7000,'Je suis étudiant en BTS SIO, option SISR.'],
+    [10000,'Bienvenue dans mon CV numérique.']
+  ];
+  function clearIntroTimers(){introTimers.forEach(id=>window.clearTimeout(id));introTimers=[]}
+  function stopIntroAudio(){
+    [voice,music].forEach(audio=>{if(audio){audio.pause();try{audio.currentTime=0}catch(e){}}});
+    if(toggleSound){toggleSound.setAttribute('aria-pressed','false');toggleSound.textContent='Couper le son'}
+  }
+  function finishIntro(){
+    if(!intro)return;
+    clearIntroTimers();stopIntroAudio();introActive=false;
+    intro.classList.remove('is-playing');intro.classList.add('done');intro.hidden=true;
+    intro.setAttribute('aria-hidden','true');
+    try{sessionStorage.setItem(introKey,'1')}catch(e){}
+  }
+  function startIntro(force=false){
+    if(!intro)return;
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){finishIntro();return}
+    if(!force){try{if(sessionStorage.getItem(introKey)==='1')return}catch(e){}}
+    clearIntroTimers();stopIntroAudio();intro.hidden=false;intro.classList.remove('done');intro.classList.add('is-playing');
+    intro.setAttribute('aria-hidden','false');introActive=true;
+    if(caption)caption.textContent=captions[0][1];
+    const field=intro.querySelector('.particles');
+    if(field&&!field.childElementCount){
+      for(let i=0;i<38;i++){
+        const p=document.createElement('span');
+        p.style.setProperty('--px',(3+(i*41)%94)+'%');p.style.setProperty('--py',(4+(i*29)%90)+'%');
+        p.style.setProperty('--ps',(1.5+(i%4)*1.1)+'px');p.style.setProperty('--pd',(3.8+(i%6)*.8)+'s');
+        p.style.setProperty('--pdelay',(-i*.27)+'s');p.style.setProperty('--px-drift',(((i%7)-3)*18)+'px');
+        field.appendChild(p);
       }
-      skip?.addEventListener('click',closeIntro);
-      window.setTimeout(closeIntro,10000);
     }
+    captions.slice(1).forEach(([time,line])=>introTimers.push(window.setTimeout(()=>{if(introActive&&caption)caption.textContent=line},time)));
+    introTimers.push(window.setTimeout(finishIntro,14500));
+  }
+  async function enableIntroAudio(){
+    if(!voice||!music)return;
+    try{
+      voice.volume=1;music.volume=.18;voice.currentTime=0;music.currentTime=0;
+      await music.play();
+      await voice.play();
+      if(audioStatus)audioStatus.textContent='Narration et musique activées.';
+      if(enableSound)enableSound.textContent='Son activé';
+      if(toggleSound){toggleSound.disabled=false;toggleSound.setAttribute('aria-pressed','true');toggleSound.textContent='Couper le son'}
+    }catch(error){
+      stopIntroAudio();
+      if(audioStatus)audioStatus.textContent='Audio indisponible : ajoute les deux pistes MP3 dans assets/. Aucune voix simulée ne sera utilisée.';
+      if(enableSound)enableSound.textContent='Audio indisponible';
+    }
+  }
+  skip?.addEventListener('click',finishIntro);
+  enableSound?.addEventListener('click',enableIntroAudio);
+  toggleSound?.addEventListener('click',()=>{
+    const playing=toggleSound.getAttribute('aria-pressed')==='true';
+    if(playing){stopIntroAudio();if(audioStatus)audioStatus.textContent='Son désactivé.'}
+    else enableIntroAudio();
+  });
+  replay?.addEventListener('click',()=>startIntro(true));
+  if(intro){
+    if(reduced)finishIntro();
+    else startIntro(false);
   }
   const toggle=document.querySelector('.menu-toggle');
   const nav=document.querySelector('.nav');
