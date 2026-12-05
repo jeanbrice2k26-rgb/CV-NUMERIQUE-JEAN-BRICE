@@ -29,8 +29,8 @@
         if(finished)return;
         if(!narration||!music){soundButton.textContent='Audio indisponible';return}
         try{
-          await Promise.all([narration.play(),music.play()]);
           music.volume=.16;narration.volume=1;
+          await Promise.all([narration.play(),music.play()]);
           soundButton.textContent='Désactiver le son';soundButton.setAttribute('aria-pressed','true');
         }catch(e){soundButton.textContent='Audio indisponible';soundButton.setAttribute('aria-pressed','false')}
       });
