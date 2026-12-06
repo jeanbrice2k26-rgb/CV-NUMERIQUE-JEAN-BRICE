@@ -1,40 +1,53 @@
-(()=> {
+(()=>{
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const intro=document.getElementById('intro');
   const video=document.getElementById('introVideo');
   const skip=document.getElementById('skipIntro');
   let introTimer=null,finished=false;
+
   function closeIntro(){
     if(finished)return;
     finished=true;
     clearTimeout(introTimer);
-    if(video){video.pause();video.currentTime=0;}
-    if(intro){
+    if(video){
+      video.pause();
+      video.currentTime=0;
+    }
+    intro?.classList.add('done');
+  }
+
+  if(intro&&!reduced){
     skip?.addEventListener('click',closeIntro);
     video?.addEventListener('ended',closeIntro,{once:true});
-    video?.addEventListener('error',()=>{
-      introTimer=window.setTimeout(closeIntro,2500);
-    },{once:true});
+    video?.addEventListener('error',closeIntro,{once:true});
+
     if(video){
       video.playsInline=true;
       video.muted=false;
       video.defaultMuted=false;
       video.volume=1;
+
       const soundAutoplay=video.play();
       if(soundAutoplay&&typeof soundAutoplay.catch==='function'){
         soundAutoplay.catch(async()=>{
-          // Certains navigateurs refusent l’autoplay avec son :
-          // on conserve alors le démarrage automatique en muet, sans bouton.
+          // Les navigateurs peuvent bloquer l’autoplay sonore.
+          // On démarre alors automatiquement la vidéo en muet, sans bouton.
           video.muted=true;
           video.defaultMuted=true;
-          try{await video.play();}catch(e){}
+          try{
+            await video.play();
+          }catch(error){
+            closeIntro();
+          }
         });
       }
     }
+
     introTimer=window.setTimeout(closeIntro,18000);
+  }else if(intro){
+    intro.classList.add('done');
   }
-  document.querySelectorAll('[data-replay-intro]').forEach(btn=>btn.addEventListener('click',()=>{location.href='index.html?replayIntro=1'}));
-  const toggle=document.querySelector('.menu-toggle');
+    const toggle=document.querySelector('.menu-toggle');
   const nav=document.querySelector('.nav');
   toggle?.addEventListener('click',()=>{
     const open=nav.classList.toggle('open');
