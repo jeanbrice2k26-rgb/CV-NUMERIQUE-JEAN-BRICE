@@ -16,7 +16,22 @@
     intro?.classList.add('done');
   }
 
+  function enableIntroSound(){
+    document.removeEventListener('pointerdown',enableIntroSound);
+    document.removeEventListener('keydown',enableIntroSound);
+    if(!intro||finished||!video||intro.classList.contains('done'))return;
+    video.muted=false;
+    video.defaultMuted=false;
+    video.volume=1;
+    const playback=video.play();
+    if(playback&&typeof playback.catch==='function')playback.catch(()=>{});
+  }
+
   if(intro){
+    // Le premier geste du visiteur autorise le navigateur à activer le son.
+    // Aucun bouton « Activer le son » n'est ajouté.
+    document.addEventListener('pointerdown',enableIntroSound);
+    document.addEventListener('keydown',enableIntroSound);
     skip?.addEventListener('click',closeIntro);
     video?.addEventListener('ended',closeIntro,{once:true});
     video?.addEventListener('error',closeIntro,{once:true});
