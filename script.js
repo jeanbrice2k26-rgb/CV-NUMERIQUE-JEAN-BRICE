@@ -16,7 +16,7 @@
     intro?.classList.add('done');
   }
 
-  if(intro&&!reduced){
+  if(intro){
     skip?.addEventListener('click',closeIntro);
     video?.addEventListener('ended',closeIntro,{once:true});
     video?.addEventListener('error',closeIntro,{once:true});
