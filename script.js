@@ -9,49 +9,45 @@
     finished=true;
     clearTimeout(introTimer);
     if(video){video.pause();video.currentTime=0;}
-    if(intro){intro.classList.add('done');intro.setAttribute('aria-hidden','true');}
-    try{sessionStorage.setItem('emeraldIntroSeen','1')}catch(e){}
-  }
-  if(intro){
-    let alreadySeen=false;
-    try{alreadySeen=sessionStorage.getItem('emeraldIntroSeen')==='1'}catch(e){}
-    if(reduced||alreadySeen)closeIntro();
-    else{
-      skip?.addEventListener('click',closeIntro);
-      // Tentative de lecture immédiate avec le son. Les navigateurs peuvent bloquer
-      // l'autoplay sonore : le premier geste du visiteur relancera la vidéo avec le son.
-      let soundStarted=false;
-      const startWithSound=async()=>{
-        if(finished||soundStarted||!video)return;
-        try{
-          video.muted=false;
-          video.volume=1;
-          await video.play();
-          soundStarted=true;
-          document.removeEventListener('pointerdown',startWithSound);
-          document.removeEventListener('keydown',startWithSound);
-          document.removeEventListener('touchstart',startWithSound);
-        }catch(e){
-          // Le navigateur attend une interaction utilisateur : nouvelle tentative au premier geste.
-        }
-      };
-      document.addEventListener('pointerdown',startWithSound,{once:true});
-      document.addEventListener('keydown',startWithSound,{once:true});
-      document.addEventListener('touchstart',startWithSound,{once:true,passive:true});
-      video?.addEventListener('ended',closeIntro,{once:true});
-      video?.addEventListener('error',()=>{
-        introTimer=window.setTimeout(closeIntro,2500);
-      },{once:true});
-      if(video){
+    if(intro){
+    // L’autoplay sonore est bloqué par de nombreux navigateurs.
+    // La vidéo démarre donc automatiquement en muet, puis le visiteur peut activer le son.
+    skip?.addEventListener('click',closeIntro);
+    const soundButton=document.getElementById('soundIntro');
+    soundButton?.addEventListener('click',async()=>{
+      if(!video||finished)return;
+      try{
         video.muted=false;
         video.volume=1;
-        const playAttempt=video.play();
-        if(playAttempt&&typeof playAttempt.catch==='function')playAttempt.catch(()=>{});
+        await video.play();
+        soundButton.textContent='Son activé';
+        soundButton.setAttribute('aria-pressed','true');
+      }catch(e){
+        soundButton.textContent='Son indisponible';
       }
-      introTimer=window.setTimeout(closeIntro,18000);
+    });
+    video?.addEventListener('ended',closeIntro,{once:true});
+    video?.addEventListener('error',()=>{
+      introTimer=window.setTimeout(closeIntro,2500);
+    },{once:true});
+    if(video){
+      video.muted=true;
+      video.defaultMuted=true;
+      video.playsInline=true;
+      const playAttempt=video.play();
+      if(playAttempt&&typeof playAttempt.catch==='function'){
+        playAttempt.catch(()=>{
+          // Repli si le navigateur refuse encore l’autoplay.
+          soundButton&&(soundButton.textContent='Lancer l’introduction');
+          if(soundButton)soundButton.addEventListener('click',async()=>{
+            try{video.muted=true;await video.play();}catch(e){}
+          },{once:true});
+        });
+      }
     }
+    introTimer=window.setTimeout(closeIntro,18000);
   }
-  document.querySelectorAll('[data-replay-intro]').forEach(btn=>btn.addEventListener('click',()=>{sessionStorage.removeItem('emeraldIntroSeen');location.href='index.html?replayIntro=1'}));
+  document.querySelectorAll('[data-replay-intro]').forEach(btn=>btn.addEventListener('click',()=>{location.href='index.html?replayIntro=1'}));
   const toggle=document.querySelector('.menu-toggle');
   const nav=document.querySelector('.nav');
   toggle?.addEventListener('click',()=>{
