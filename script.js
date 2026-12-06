@@ -10,38 +10,24 @@
     clearTimeout(introTimer);
     if(video){video.pause();video.currentTime=0;}
     if(intro){
-    // L’autoplay sonore est bloqué par de nombreux navigateurs.
-    // La vidéo démarre donc automatiquement en muet, puis le visiteur peut activer le son.
     skip?.addEventListener('click',closeIntro);
-    const soundButton=document.getElementById('soundIntro');
-    soundButton?.addEventListener('click',async()=>{
-      if(!video||finished)return;
-      try{
-        video.muted=false;
-        video.volume=1;
-        await video.play();
-        soundButton.textContent='Son activé';
-        soundButton.setAttribute('aria-pressed','true');
-      }catch(e){
-        soundButton.textContent='Son indisponible';
-      }
-    });
     video?.addEventListener('ended',closeIntro,{once:true});
     video?.addEventListener('error',()=>{
       introTimer=window.setTimeout(closeIntro,2500);
     },{once:true});
     if(video){
-      video.muted=true;
-      video.defaultMuted=true;
       video.playsInline=true;
-      const playAttempt=video.play();
-      if(playAttempt&&typeof playAttempt.catch==='function'){
-        playAttempt.catch(()=>{
-          // Repli si le navigateur refuse encore l’autoplay.
-          soundButton&&(soundButton.textContent='Lancer l’introduction');
-          if(soundButton)soundButton.addEventListener('click',async()=>{
-            try{video.muted=true;await video.play();}catch(e){}
-          },{once:true});
+      video.muted=false;
+      video.defaultMuted=false;
+      video.volume=1;
+      const soundAutoplay=video.play();
+      if(soundAutoplay&&typeof soundAutoplay.catch==='function'){
+        soundAutoplay.catch(async()=>{
+          // Certains navigateurs refusent l’autoplay avec son :
+          // on conserve alors le démarrage automatique en muet, sans bouton.
+          video.muted=true;
+          video.defaultMuted=true;
+          try{await video.play();}catch(e){}
         });
       }
     }
